@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacy DB — Final Project</title>
+
+  <!-- Tailwind (Play CDN, with the typography plugin for rendered Markdown) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17?plugins=typography"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+          colors: { brand: { 50: '#ecfdf8', 100: '#d1fae9', 200: '#a7f3d6', 400: '#34d3a4', 500: '#10b989', 600: '#059670', 700: '#047858', 800: '#065f48', 900: '#064e3c' } },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- SQL syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+  <!-- Markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- ===== Top bar ===== -->
+  <header class="fixed top-0 inset-x-0 h-14 bg-white/90 backdrop-blur border-b border-slate-200 z-30 flex items-center px-4 gap-4">
+    <button id="menu-toggle" class="lg:hidden p-2 rounded hover:bg-slate-100" aria-label="Menu">☰</button>
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-brand-600 text-white grid place-items-center font-bold shrink-0">Rx</div>
+      <div class="min-w-0">
+        <div class="font-semibold leading-tight truncate">Multi-Branch Pharmacy DB</div>
+        <div class="text-xs text-slate-500 leading-tight truncate">Database Management Systems — Final Project · PostgreSQL</div>
+      </div>
+    </div>
+    <div class="flex-1"></div>
+    <label class="flex items-center gap-2 text-sm">
+      <span class="text-slate-500 hidden sm:inline">Branch</span>
+      <select id="branch-select" class="border border-slate-300 rounded-md px-2 py-1.5 bg-white text-sm focus:ring-2 focus:ring-brand-400 outline-none"></select>
+    </label>
+    <button id="finder-open" class="flex items-center gap-2 text-sm px-3 py-1.5 rounded-md bg-brand-600 text-white hover:bg-brand-700 transition shadow-sm">
+      <span>🔎</span><span class="hidden sm:inline">Medication Finder</span>
+    </button>
+    <div id="db-status" class="flex items-center gap-2 text-xs text-slate-500" title="Database connection">
+      <span class="status-dot bg-slate-300"></span><span class="hidden md:inline">connecting…</span>
+    </div>
+  </header>
+
+  <!-- ===== Sidebar: the 14 demonstration checkpoints ===== -->
+  <aside id="sidebar" class="fixed top-14 bottom-0 left-0 w-72 bg-white border-r border-slate-200 overflow-y-auto z-20 -translate-x-full lg:translate-x-0 transition-transform">
+    <div class="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Demonstration checkpoints</div>
+    <nav id="nav" class="px-2 pb-6 space-y-0.5"></nav>
+  </aside>
+
+  <!-- ===== Main content ===== -->
+  <main class="pt-14 lg:pl-72 min-h-screen">
+    <div id="content" class="max-w-6xl mx-auto px-4 sm:px-6 py-6"></div>
+  </main>
+
+  <!-- ===== Medication Finder drawer ===== -->
+  <div id="finder-backdrop" class="fixed inset-0 bg-slate-900/30 z-40 hidden"></div>
+  <section id="finder" class="fixed top-0 right-0 bottom-0 w-full max-w-2xl bg-white shadow-2xl z-50 translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center gap-3">
+      <div class="font-semibold">Medication Finder</div>
+      <div id="finder-branch" class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700"></div>
+      <div class="flex-1"></div>
+      <button id="finder-close" class="p-1.5 rounded hover:bg-slate-100" aria-label="Close">✕</button>
+    </div>
+    <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-slate-100">
+      <input id="finder-text" placeholder="Brand prefix or generic name…" class="sm:col-span-3 border border-slate-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 outline-none">
+      <select id="finder-category" class="border border-slate-300 rounded-md px-2 py-2 text-sm"><option value="">All categories</option></select>
+      <select id="finder-ingredient" class="sm:col-span-2 border border-slate-300 rounded-md px-2 py-2 text-sm"><option value="">Any active ingredient</option></select>
+      <div class="sm:col-span-3 flex items-center gap-3 text-xs text-slate-500">
+        <span id="finder-count"></span>
+        <div class="flex-1"></div>
+        <button id="finder-sql-toggle" class="underline hover:text-brand-700">show SQL</button>
+      </div>
+      <div id="finder-sql" class="sm:col-span-3 hidden"></div>
+    </div>
+    <div id="finder-results" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

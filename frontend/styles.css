@@ -1,0 +1,63 @@
+/* Small additions on top of Tailwind: animations, code blocks, status dots. */
+
+.fade-in { animation: fadeIn .35s ease-out both; }
+.slide-in { animation: slideIn .35s ease-out both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.card { transition: box-shadow .2s, border-color .2s, transform .2s; }
+.card:hover { box-shadow: 0 0 0 3px rgba(16,185,137,.12), 0 4px 14px rgba(15,23,42,.06); border-color: #a7f3d6; }
+.card.fail:hover { box-shadow: 0 0 0 3px rgba(239,68,68,.12), 0 4px 14px rgba(15,23,42,.06); border-color: #fecaca; }
+
+/* code */
+pre.sql { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; line-height: 1.55;
+          background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .75rem 1rem;
+          overflow-x: auto; white-space: pre; margin: 0; }
+pre.sql code.hljs { background: transparent; padding: 0; }
+textarea.sql-edit { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; line-height: 1.55; tab-size: 4; }
+pre.plan { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.5; white-space: pre; overflow-x: auto; }
+
+/* result tables */
+.result-table { font-size: 12.5px; }
+.result-table th { position: sticky; top: 0; background: #f1f5f9; z-index: 1; }
+.result-table td, .result-table th { padding: .35rem .6rem; white-space: nowrap; border-bottom: 1px solid #eef2f6; text-align: left; }
+.result-table tr:hover td { background: #f0fdf9; }
+.null { color: #94a3b8; font-style: italic; }
+
+/* status dots */
+.status-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; }
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: #d1fae9; } to { background: transparent; } }
+
+/* schema explorer */
+.schema-wrap { position: relative; }
+.schema-svg { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: visible; }
+.schema-svg path { fill: none; stroke: #10b989; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 1s linear infinite; opacity: .85; }
+.schema-svg path.incoming { stroke: #6366f1; }
+@keyframes dash { to { stroke-dashoffset: -22; } }
+.tcard { transition: opacity .25s, box-shadow .25s, transform .25s, border-color .25s; }
+.schema-wrap.focus .tcard { opacity: .25; }
+.schema-wrap.focus .tcard.related, .schema-wrap.focus .tcard.active { opacity: 1; }
+.tcard.active { box-shadow: 0 0 0 3px rgba(16,185,137,.35), 0 8px 24px rgba(15,23,42,.10); border-color: #10b989; z-index: 6; }
+.tcard.related { box-shadow: 0 0 0 3px rgba(99,102,241,.25); border-color: #a5b4fc; z-index: 6; }
+.tcard .col { cursor: pointer; }
+.tcard .col:hover { background: #f0fdf9; }
+
+/* transaction timeline */
+.tl-item { position: relative; padding-left: 1.75rem; }
+.tl-item::before { content: ''; position: absolute; left: .55rem; top: 1.4rem; bottom: -.5rem; width: 2px; background: #e2e8f0; }
+.tl-item:last-child::before { display: none; }
+.tl-dot { position: absolute; left: 0; top: .35rem; width: 1.15rem; height: 1.15rem; border-radius: 9999px;
+          display: grid; place-items: center; font-size: .65rem; color: white; }
+.tl-pending { opacity: .25; }
+.tl-show { animation: slideIn .3s ease-out both; }
+
+/* perf lab */
+.bar { height: .6rem; border-radius: 9999px; transition: width .6s ease-out; }
+.node-seq { background: #fff7ed; border-left: 3px solid #f97316; }
+.node-idx { background: #ecfdf5; border-left: 3px solid #10b989; }
+.node-other { border-left: 3px solid #e2e8f0; }
+
+/* rendered markdown tables (normalization) */
+.prose table { font-size: .85rem; }
+.prose pre { background: #f8fafc; color: #0f172a; border: 1px solid #e2e8f0; }
